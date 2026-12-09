@@ -1,5 +1,7 @@
 # AI Analysis REST API
 
+[![DevSecOps](https://github.com/jorgemusin2005-droid/API-REST-Escalable-para-Integraci-n-de-Modelos-de-Inteligencia-Artificial/actions/workflows/devsecops.yml/badge.svg)](https://github.com/jorgemusin2005-droid/API-REST-Escalable-para-Integraci-n-de-Modelos-de-Inteligencia-Artificial/actions/workflows/devsecops.yml)
+
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
@@ -43,6 +45,8 @@ Copy-Item .env.example .env
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
+
+Configura también `POSTGRES_PASSWORD` y `DATABASE_URL` con una DSN que use `postgres:5432` dentro de Compose. Codifica caracteres reservados en usuario y contraseña al construir la DSN.
 
 3. Levanta la API y PostgreSQL:
 
@@ -114,3 +118,7 @@ python scripts/test_flow.py --base-url http://localhost:8000/api/v1
 ## Documentacion
 
 - [API Guide](docs/api-guide.md)
+
+## Security Considerations
+
+Usa una clave JWT aleatoria y única. La verificación requiere HS256, expiración y un usuario válido. Los puertos se publican en loopback. Se incluye una revisión inicial de Alembic para bases vacías. Si ya existe un esquema en uso, verifica su equivalencia antes de registrar la revisión.
