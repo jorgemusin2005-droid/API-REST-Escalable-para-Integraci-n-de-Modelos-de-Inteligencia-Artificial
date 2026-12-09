@@ -46,7 +46,7 @@ Copy-Item .env.example .env
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Configura también `POSTGRES_PASSWORD` y `DATABASE_URL` con una DSN que use `postgres:5432` dentro de Compose. Codifica caracteres reservados en usuario y contraseña al construir la DSN.
+Escribe la contraseña literal entre comillas simples en `POSTGRES_PASSWORD` en el archivo `.env`. Configura `DATABASE_URL` con una DSN que use `postgres:5432` dentro de Compose y codifica los caracteres reservados del usuario y la contraseña sólo dentro de esa DSN.
 
 3. Levanta la API y PostgreSQL:
 

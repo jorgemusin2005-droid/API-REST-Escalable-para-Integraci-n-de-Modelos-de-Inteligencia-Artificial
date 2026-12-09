@@ -6,6 +6,11 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      PROJECT_NAME: AI Analysis API
+      POSTGRES_DB: ai_analysis_dev
+      POSTGRES_USER: ai_analysis_user
+      POSTGRES_SERVER: localhost
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
@@ -15,32 +20,47 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt ruff==0.13.3 bandit==1.8.6 requests==2.34.2
       - run: ruff check --select E9,F63,F7,F82 app migrations tests
-      - name: Test JWT handling and migrations
-        env:
-          PROJECT_NAME: AI Analysis API
-          SECRET_KEY: ${{ github.sha }}
-          POSTGRES_DB: ai_analysis_dev
-          POSTGRES_USER: ai_analysis_user
-          POSTGRES_SERVER: localhost
-          POSTGRES_PASSWORD: ${{ github.run_id }}
-          DATABASE_URL: postgresql://ai_analysis_user:${{ github.run_id }}@postgres:5432/ai_analysis_dev
+      - name: Generate integration credentials
+        run: |
+          python - <<'PY'
+          import os
+          import secrets
+          from urllib.parse import quote
+
+          password = secrets.token_urlsafe(24) + "@:/?#%"
+          encoded_password = quote(password, safe="")
+          user = os.environ["POSTGRES_USER"]
+          database = os.environ["POSTGRES_DB"]
+          dsn = f"postgresql+psycopg2://{user}:{encoded_password}@postgres:5432/{database}"
+          values = {
+              "SECRET_KEY": secrets.token_urlsafe(48),
+              "POSTGRES_PASSWORD": password,
+              "DATABASE_URL": dsn,
+          }
+
+          for value in (password, encoded_password, dsn, values["SECRET_KEY"]):
+              print("::add-mask::" + value.replace("%", "%25"), flush=True)
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              for key, value in values.items():
+                  env_file.write(f"{key}={value}\n")
+          PY
+      - name: Test JWT handling and migration SQL
         run: |
           python -m unittest discover -s tests -v
           alembic upgrade head --sql > /tmp/schema.sql
+      - name: Start Compose with a reserved-character PostgreSQL password
+        run: |
           docker compose config --quiet
           docker compose up --build --wait --wait-timeout 120
           curl --retry 5 --retry-connrefused --retry-delay 2 --fail --silent http://127.0.0.1:8000/health
           python scripts/test_flow.py --base-url http://127.0.0.1:8000/api/v1
       - name: Show Compose logs on failure
         if: failure()
-        run: docker compose logs --no-color --tail=100
-        env:
-          PROJECT_NAME: AI Analysis API
-          SECRET_KEY: ${{ github.sha }}
-          POSTGRES_DB: ai_analysis_dev
-          POSTGRES_USER: ai_analysis_user
-          POSTGRES_PASSWORD: ${{ github.run_id }}
-          DATABASE_URL: postgresql://ai_analysis_user:${{ github.run_id }}@postgres:5432/ai_analysis_dev
+        run: |
+          if [ -n "${DATABASE_URL:-}" ]; then
+            docker compose logs --no-color --tail=100
+          fi
       - run: bandit -r app -ll
       - name: Scan tracked source
         run: docker run --rm -v "$PWD:/repo:ro" aquasec/trivy:0.69.3 fs --scanners secret,misconfig --severity HIGH,CRITICAL --exit-code 1 /repo
