@@ -1,5 +1,5 @@
 import argparse
-import time
+import secrets
 from typing import Any
 
 import requests
@@ -23,8 +23,8 @@ def request_or_raise(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Validate the full API flow.")
     parser.add_argument("--base-url", default="http://localhost:8000/api/v1")
-    parser.add_argument("--email", default=f"demo-{int(time.time())}@example.com")
-    parser.add_argument("--password", default="Password123")
+    parser.add_argument("--email", default=f"demo-{secrets.token_hex(8)}@example.com")
+    parser.add_argument("--password", default=secrets.token_urlsafe(24))
     args = parser.parse_args()
 
     base_url = args.base_url.rstrip("/")

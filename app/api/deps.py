@@ -2,7 +2,8 @@ import uuid
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+import jwt
+from jwt import InvalidTokenError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -27,12 +28,15 @@ def get_current_user(
     )
 
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[ALGORITHM],
+            options={"require": ["exp", "sub"]},
+        )
         subject = payload.get("sub")
-        if subject is None:
+        if not isinstance(subject, str):
             raise credentials_exception
         user_id = uuid.UUID(subject)
-    except (JWTError, ValueError) as exc:
+    except (InvalidTokenError, ValueError) as exc:
         raise credentials_exception from exc
 
     user = db.scalar(select(User).where(User.id == user_id))
