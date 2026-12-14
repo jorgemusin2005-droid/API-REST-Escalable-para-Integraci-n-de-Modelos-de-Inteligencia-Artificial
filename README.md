@@ -1,6 +1,6 @@
 # API de análisis documental con FastAPI
 
-[![DevSecOps](https://github.com/jorgemusin2005-droid/API-REST-Escalable-para-Integraci-n-de-Modelos-de-Inteligencia-Artificial/actions/workflows/devsecops.yml/badge.svg)](https://github.com/jorgemusin2005-droid/API-REST-Escalable-para-Integraci-n-de-Modelos-de-Inteligencia-Artificial/actions/workflows/devsecops.yml)
+[![DevSecOps](https://github.com/jorgeperezdelrey/API-REST-Escalable-para-Integraci-n-de-Modelos-de-Inteligencia-Artificial/actions/workflows/devsecops.yml/badge.svg)](https://github.com/jorgeperezdelrey/API-REST-Escalable-para-Integraci-n-de-Modelos-de-Inteligencia-Artificial/actions/workflows/devsecops.yml)
 
 Un usuario crea un proyecto, registra documentos y consulta estadísticas de sus análisis. FastAPI gestiona las peticiones, PostgreSQL guarda los resultados y las consultas SQL agrupan los datos por proyecto.
 
